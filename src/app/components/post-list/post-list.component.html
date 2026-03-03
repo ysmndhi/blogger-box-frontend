@@ -1,0 +1,21 @@
+<nav class="navbar navbar-light bg-light px-4 border-bottom">
+  <span class="navbar-brand mb-0 h1">Blogger-Box</span>
+  <button class="btn btn-outline-success">Post ✏️</button>
+</nav>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 offset-md-2" *ngFor="let post of posts()">
+      <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+          <span class="badge bg-secondary mb-2">{{ post.category.name }}</span>
+          <h5 class="card-title">{{ post.title }}</h5>
+          <p class="card-text">{{ post.content }}</p>
+          <small class="text-muted">
+            {{ post.createdDate | date:'MMM d, y, h:mm:ss a' }}
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
