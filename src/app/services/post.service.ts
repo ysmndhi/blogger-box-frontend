@@ -33,4 +33,8 @@ export class PostService {
   create(post: PostCreateInput): Observable<Post> {
     return this.http.post<Post>(this.postsUrl, post);
   }
+
+  getById(id: string): Observable<Post> {
+    return this.http.get<Post>(`${this.postsUrl}/${id}`);
+  }
 }

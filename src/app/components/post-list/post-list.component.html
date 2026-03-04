@@ -1,22 +1,132 @@
-
-<nav class="navbar navbar-light bg-light px-4 border-bottom">
-  <span class="navbar-brand mb-0 h1">Blogger-Box</span>
-  <a [routerLink]="['/add-post']" class="btn btn-outline-success">Post ✏️</a>
+<nav class="navbar px-4 border-bottom" style="background-color: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+  <span class="navbar-brand mb-0 fw-bold fs-3" style="color: #1a1a2e; letter-spacing: -0.5px;">Blogger<span style="color: #6c63ff;">Box</span></span>
+  <a [routerLink]="['/add-post']" class="btn rounded-pill px-4" style="background-color: #6c63ff; color: white;">Post ✏️</a>
 </nav>
 
-<div class="container mt-4">
-  <div class="row">
-    <div class="col-md-8 offset-md-2" *ngFor="let post of posts()">
-      <div class="card mb-3 shadow-sm">
-        <div class="card-body">
-          <span class="badge bg-secondary mb-2">{{ post.category.name }}</span>
-          <h5 class="card-title">{{ post.title }}</h5>
-          <p class="card-text">{{ post.content }}</p>
-          <small class="text-muted">
-            {{ post.createdDate | date:'MMM d, y, h:mm:ss a' }}
-          </small>
+<div style="background-color: #f5f5ff; min-height: 100vh; padding: 40px 0;">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+      <h1 class="fw-bold mb-2" style="color: #1a1a2e; font-size: 3rem; letter-spacing: -1px;">
+        Discover <span style="color: #6c63ff;">Stories</span>
+      </h1>
+      <p class="text-muted fs-5">Ideas, perspectives and inspiring articles</p>
+    </div>
+
+    <!-- Search bar -->
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-6">
+        <div class="input-group rounded-pill overflow-hidden" style="box-shadow: 0 2px 15px rgba(108,99,255,0.15);">
+          <span class="input-group-text border-0 bg-white ps-4">🔍</span>
+          <input
+            type="text"
+            class="form-control border-0 py-3"
+            placeholder="Search by title or content..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event); currentPage.set(1)"
+          />
         </div>
       </div>
     </div>
+
+    <!-- Filtres -->
+    <div class="row justify-content-center mb-5 g-3">
+      <div class="col-md-4">
+        <select class="form-select rounded-pill py-2"
+                [ngModel]="selectedCategory()"
+                (ngModelChange)="selectedCategory.set($event); currentPage.set(1)"
+                style="border-color: #6c63ff; color: #1a1a2e;">
+          <option value="">🏷️ All categories</option>
+          <option *ngFor="let cat of categories()" [value]="cat.name">{{ cat.name }}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select rounded-pill py-2"
+                [ngModel]="sortOrder()"
+                (ngModelChange)="sortOrder.set($event)"
+                style="border-color: #6c63ff; color: #1a1a2e;">
+          <option value="desc">📅 Newest first</option>
+          <option value="asc">📅 Oldest first</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn rounded-pill w-100 py-2"
+                style="border: 1px solid #6c63ff; color: #6c63ff;"
+                (click)="resetFilters()">
+          Reset 🔄
+        </button>
+      </div>
+    </div>
+
+    <!-- Compteur -->
+    <p class="text-muted mb-4 text-center">
+      <span style="color: #6c63ff; font-weight: 600;">{{ filteredPosts().length }}</span> articles found
+    </p>
+
+    <!-- Posts -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <div class="col" *ngFor="let post of paginatedPosts()">
+        <div class="card h-100 border-0 rounded-4"
+             style="box-shadow: 0 4px 20px rgba(108,99,255,0.1); transition: transform 0.2s; cursor: pointer;"
+             [routerLink]="['/posts', post.id]"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 30px rgba(108,99,255,0.2)'"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(108,99,255,0.1)'">
+          <div class="card-body p-4">
+            <span class="badge rounded-pill px-3 py-2 mb-3"
+                  style="background-color: #ede9fe; color: #6c63ff; font-size: 0.8rem; font-weight: 600;">
+              {{ post.category.name }}
+            </span>
+            <h5 class="card-title fw-bold mb-2" style="color: #1a1a2e; font-size: 1.1rem; line-height: 1.4;">
+              {{ post.title }}
+            </h5>
+            <p class="card-text text-muted mb-3" style="font-size: 0.9rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+              {{ post.content }}
+            </p>
+          </div>
+          <div class="card-footer bg-transparent border-0 px-4 pb-4">
+            <small class="text-muted" style="font-size: 0.8rem;">
+              🕐 {{ post.createdDate | date:'MMM d, y' }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aucun résultat -->
+    <div *ngIf="filteredPosts().length === 0" class="text-center mt-5">
+      <p class="text-muted fs-5">No posts found 😕</p>
+      <button class="btn rounded-pill px-4" style="background-color: #6c63ff; color: white;" (click)="resetFilters()">
+        Show all posts
+      </button>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="totalPages() > 1" class="d-flex justify-content-center align-items-center gap-2 mt-5">
+      <button class="btn rounded-pill px-3"
+              style="border: 1px solid #6c63ff; color: #6c63ff;"
+              [disabled]="currentPage() === 1"
+              (click)="goToPage(currentPage() - 1)">
+        ← Prev
+      </button>
+
+      <ng-container *ngFor="let page of getPages()">
+        <button class="btn rounded-pill px-3"
+                [style]="page === currentPage() ?
+                  'background-color: #6c63ff; color: white;' :
+                  'border: 1px solid #6c63ff; color: #6c63ff;'"
+                (click)="goToPage(page)">
+          {{ page }}
+        </button>
+      </ng-container>
+
+      <button class="btn rounded-pill px-3"
+              style="border: 1px solid #6c63ff; color: #6c63ff;"
+              [disabled]="currentPage() === totalPages()"
+              (click)="goToPage(currentPage() + 1)">
+        Next →
+      </button>
+    </div>
+
   </div>
 </div>
