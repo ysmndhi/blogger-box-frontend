@@ -1,0 +1,62 @@
+<nav class="navbar navbar-light bg-light px-4 border-bottom">
+  <span class="navbar-brand mb-0 h1">Blogger-Box</span>
+  <button class="btn btn-outline-success">Post ✏️</button>
+</nav>
+
+<div class="container mt-4">
+  <form [formGroup]="postForm" (ngSubmit)="onSubmit()" autocomplete="off">
+
+    <div class="mb-3">
+      <label class="form-label">Title:</label>
+      <input
+        type="text"
+        class="form-control"
+        formControlName="title"
+        [class.is-invalid]="title.invalid && title.touched"
+        [class.is-valid]="title.valid && title.touched"
+      />
+      <div class="invalid-feedback text-danger">
+        <div *ngIf="title.errors?.['required']">Title is required</div>
+        <div *ngIf="title.errors?.['minlength']">Title should be at least 5 characters</div>
+        <div *ngIf="title.errors?.['maxlength']">Title should not exceed 150 characters</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Category:</label>
+      <select
+        class="form-select"
+        formControlName="categoryId"
+        [class.is-invalid]="categoryId.invalid && categoryId.touched"
+        [class.is-valid]="categoryId.valid && categoryId.touched"
+      >
+        <option value="">-- Select a category --</option>
+        <option *ngFor="let cat of categories()" [value]="cat.id">{{ cat.name }}</option>
+      </select>
+      <div class="invalid-feedback text-danger">
+        <div *ngIf="categoryId.errors?.['required']">Category is required</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Content:</label>
+      <textarea
+        class="form-control"
+        formControlName="content"
+        rows="5"
+        [class.is-invalid]="content.invalid && content.touched"
+        [class.is-valid]="content.valid && content.touched"
+      ></textarea>
+      <div class="invalid-feedback text-danger">
+        <div *ngIf="content.errors?.['required']">Content is required</div>
+        <div *ngIf="content.errors?.['maxlength']">Post content should not exceed 2500 characters</div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <a routerLink="/" class="btn btn-outline-danger">Close</a>
+      <button type="submit" class="btn btn-success">Post message</button>
+    </div>
+
+  </form>
+</div>
