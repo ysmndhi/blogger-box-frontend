@@ -14,6 +14,10 @@ export interface Post {
   };
 }
 
+export type PostCreateInput = Omit<Post, 'id' | 'createdDate'> & {
+  categoryId: string;
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -24,5 +28,9 @@ export class PostService {
 
   getAll(): Observable<Post[]> {
     return this.http.get<Post[]>(this.postsUrl);
+  }
+
+  create(post: PostCreateInput): Observable<Post> {
+    return this.http.post<Post>(this.postsUrl, post);
   }
 }
